@@ -35,15 +35,15 @@
   "type": "commonjs",
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@types/node": "^26.0.1",
+    "@types/node": "^26.6.12",
     "eslint": "^10.6.0",
-    "eslint-config-prettier": "^10.1.8",
-    "globals": "^17.7.0",
-    "prettier": "^3.9.4",
+    "eslint-config-prettier": "^10.2.0",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3",
     "tsup": "^9.0.0",
-    "tsx": "^4.22.4",
+    "tsx": "^4.23.16",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.62.1",
+    "typescript-eslint": "^8.77.0",
     "vitest": "^4.1.12"
   },
   "workspaces": [
