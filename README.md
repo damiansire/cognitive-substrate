@@ -115,7 +115,7 @@ concrete pending items.
 ## Getting Started
 
 ### 1. Prerequisites
-- Node.js (v18+)
+- Node.js 22 (22.22.3 or later), 24 (24.15 or later) or 26+: the versions Angular 22 supports
 - A Google Gemini API Key (optional — without it, the OS runs in simulation mode).
 
 ### 2. Installation
