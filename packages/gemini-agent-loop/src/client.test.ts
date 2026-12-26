@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
+import { DEFAULT_GEMINI_MODEL } from '@cognitive-substrate/llm-provider';
 import { generateJson, withBackoff, isRetryableError, retryAfterMs } from './client';
 
 /** An error shaped like the Gemini SDK's ApiError. */
@@ -105,16 +106,21 @@ describe('generateJson', () => {
 
     // The real SDK runs here and only `fetch` is fake: the version lives in the URL that
     // the SDK builds, so replacing the client would hide a change of its default.
-    it('talks to the v1beta API, not to the default of the SDK', async () => {
-        const urls: string[] = [];
+    it('sends the shared model and thinking level to the v1beta API', async () => {
+        const requests: { url: string; body: { generationConfig: unknown } }[] = [];
         vi.stubEnv('GEMINI_API_KEY', 'placeholder');
-        vi.stubGlobal('fetch', async (url: string | URL) => {
-            urls.push(String(url));
+        vi.stubGlobal('fetch', async (url: string | URL, init: { body: string }) => {
+            requests.push({ url: String(url), body: JSON.parse(init.body) });
             return Response.json({ candidates: [{ content: { role: 'model', parts: [{ text: '{"ok":true}' }] } }] });
         });
 
         await expect(generateJson('sys', 'user')).resolves.toEqual({ ok: true });
 
-        expect(urls).toEqual([expect.stringContaining('/v1beta/models/')]);
+        expect(requests).toHaveLength(1);
+        expect(requests[0].url).toContain(`/v1beta/models/${DEFAULT_GEMINI_MODEL}:`);
+        expect(requests[0].body.generationConfig).toEqual({
+            responseMimeType: 'application/json',
+            thinkingConfig: { thinkingLevel: 'MEDIUM' }
+        });
     });
 });
