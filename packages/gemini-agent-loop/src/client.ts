@@ -1,4 +1,4 @@
-import { GoogleGenAI } from '@google/genai';
+import { createGeminiClient } from '@cognitive-substrate/llm-provider';
 import { recordLlmCall } from './metrics';
 
 export const DEFAULT_MODEL = 'gemini-2.5-flash';
@@ -67,10 +67,6 @@ export function hasApiKey(): boolean {
     return !!key && !key.includes('tu_clave_aqui');
 }
 
-function getClient(): GoogleGenAI {
-    return new GoogleGenAI({ apiKey: process.env['GEMINI_API_KEY'] });
-}
-
 /** Injectable delay, so tests can drive `withBackoff` with fake timers instead of real waits. */
 export interface BackoffDeps {
     sleep?: (ms: number) => Promise<void>;
@@ -114,7 +110,7 @@ export async function generateJson<T = unknown>(
 ): Promise<T | null> {
     if (!hasApiKey()) return null;
 
-    const ai = getClient();
+    const ai = createGeminiClient();
     const response = await withBackoff(() => {
         recordLlmCall();
         return ai.models.generateContent({

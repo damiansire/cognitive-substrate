@@ -3,6 +3,16 @@ import type { AgentResponse, ChatLike, ChatTurn, FunctionDeclaration, LlmProvide
 
 export const DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash';
 
+/** The API version this repo was built and used against. It is explicit because
+ * `@google/genai` 3.0 moved its default to `v1`, which does not serve every model. */
+const GEMINI_API_VERSION = 'v1beta';
+
+/** Single place where a Gemini SDK client is built, so that every caller talks to the
+ * same API version. */
+export function createGeminiClient(): GoogleGenAI {
+    return new GoogleGenAI({ apiKey: process.env['GEMINI_API_KEY'], apiVersion: GEMINI_API_VERSION });
+}
+
 /** True when a usable Gemini API key is configured — same rule the original
  * (pre-multi-provider) `gemini-agent-loop/src/client.ts#hasApiKey` used, preserved so
  * default behavior (LLM_PROVIDER unset) is byte-for-byte identical to before. */
@@ -41,8 +51,7 @@ export class GeminiProvider implements LlmProvider {
     }
 
     createChat(systemInstruction: string, tools: FunctionDeclaration[]): ChatLike {
-        const ai = new GoogleGenAI({ apiKey: process.env['GEMINI_API_KEY'] });
-        const session = ai.chats.create({
+        const session = createGeminiClient().chats.create({
             model: this.model,
             config: {
                 systemInstruction,

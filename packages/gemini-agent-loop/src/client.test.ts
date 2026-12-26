@@ -1,5 +1,5 @@
-import { describe, it, expect, vi } from 'vitest';
-import { withBackoff, isRetryableError, retryAfterMs } from './client';
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import { generateJson, withBackoff, isRetryableError, retryAfterMs } from './client';
 
 /** An error shaped like the Gemini SDK's ApiError. */
 function apiError(status: number, headers?: Record<string, string>): Error & { status: number; headers?: unknown } {
@@ -94,5 +94,27 @@ describe('withBackoff', () => {
             .mockResolvedValue('ok');
         await expect(withBackoff(fn, { sleep })).resolves.toBe('ok');
         expect(waits[0]).toBeGreaterThanOrEqual(30_000);
+    });
+});
+
+describe('generateJson', () => {
+    afterEach(() => {
+        vi.unstubAllGlobals();
+        vi.unstubAllEnvs();
+    });
+
+    // The real SDK runs here and only `fetch` is fake: the version lives in the URL that
+    // the SDK builds, so replacing the client would hide a change of its default.
+    it('talks to the v1beta API, not to the default of the SDK', async () => {
+        const urls: string[] = [];
+        vi.stubEnv('GEMINI_API_KEY', 'placeholder');
+        vi.stubGlobal('fetch', async (url: string | URL) => {
+            urls.push(String(url));
+            return Response.json({ candidates: [{ content: { role: 'model', parts: [{ text: '{"ok":true}' }] } }] });
+        });
+
+        await expect(generateJson('sys', 'user')).resolves.toEqual({ ok: true });
+
+        expect(urls).toEqual([expect.stringContaining('/v1beta/models/')]);
     });
 });
