@@ -1,7 +1,6 @@
-import { createGeminiClient } from '@cognitive-substrate/llm-provider';
+import { createGeminiClient, DEFAULT_GEMINI_MODEL, GEMINI_THINKING } from '@cognitive-substrate/llm-provider';
 import { recordLlmCall } from './metrics';
 
-export const DEFAULT_MODEL = 'gemini-2.5-flash';
 const MAX_BACKOFF_ATTEMPTS = 3;
 /** Cap on how long we'll honor a server-provided `Retry-After` before giving up on it. */
 const MAX_RETRY_AFTER_MS = 60_000;
@@ -101,12 +100,12 @@ export async function withBackoff<T>(fn: () => Promise<T>, deps: BackoffDeps = {
  *
  * @param systemPrompt - High-level instruction / role.
  * @param userPrompt - The concrete request.
- * @param model - Model id (defaults to gemini-2.5-flash).
+ * @param model - Model id (defaults to `DEFAULT_GEMINI_MODEL`).
  */
 export async function generateJson<T = unknown>(
     systemPrompt: string,
     userPrompt: string,
-    model: string = DEFAULT_MODEL
+    model: string = DEFAULT_GEMINI_MODEL
 ): Promise<T | null> {
     if (!hasApiKey()) return null;
 
@@ -118,8 +117,8 @@ export async function generateJson<T = unknown>(
             contents: userPrompt,
             config: {
                 systemInstruction: systemPrompt,
-                temperature: 0.2,
-                responseMimeType: 'application/json'
+                responseMimeType: 'application/json',
+                thinkingConfig: GEMINI_THINKING
             }
         });
     });

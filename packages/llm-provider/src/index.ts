@@ -1,5 +1,5 @@
 export * from './types';
-export { GeminiProvider, DEFAULT_GEMINI_MODEL, createGeminiClient } from './gemini';
+export { GeminiProvider, DEFAULT_GEMINI_MODEL, GEMINI_THINKING, createGeminiClient } from './gemini';
 export { OpenAiProvider, DEFAULT_OPENAI_MODEL, toJsonSchema, toOpenAiTools, type OpenAiChatClient } from './openai';
 
 import { GeminiProvider } from './gemini';

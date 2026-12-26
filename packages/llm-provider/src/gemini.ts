@@ -1,7 +1,13 @@
-import { GoogleGenAI, type Part, type PartListUnion } from '@google/genai';
+import { GoogleGenAI, ThinkingLevel, type Part, type PartListUnion, type ThinkingConfig } from '@google/genai';
 import type { AgentResponse, ChatLike, ChatTurn, FunctionDeclaration, LlmProvider } from './types';
 
-export const DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash';
+/** The only place that names the model. Changing it means reviewing `GEMINI_THINKING` too:
+ * each model accepts its own levels. */
+export const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
+
+/** Sent with every request. Left out, this model hardly thinks (`minimal`), and Google asks
+ * for `medium` or more in agents that call tools, so they do not stop early. */
+export const GEMINI_THINKING: ThinkingConfig = { thinkingLevel: ThinkingLevel.MEDIUM };
 
 /** The API version this repo was built and used against. It is explicit because
  * `@google/genai` 3.0 moved its default to `v1`, which does not serve every model. */
@@ -56,7 +62,7 @@ export class GeminiProvider implements LlmProvider {
             config: {
                 systemInstruction,
                 tools: [{ functionDeclarations: tools as any }],
-                temperature: 0.2
+                thinkingConfig: GEMINI_THINKING
             }
         });
         return new GeminiChat(session as any);

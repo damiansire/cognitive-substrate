@@ -21,7 +21,7 @@ import * as path from 'path';
 import { recordLlmCall } from './metrics';
 import { withBackoff, isRetryableError } from './client';
 
-export { generateJson, hasApiKey, DEFAULT_MODEL } from './client';
+export { generateJson, hasApiKey } from './client';
 export { getLlmCalls, resetLlmCalls, recordLlmCall } from './metrics';
 
 const MAX_TOOL_ITERATIONS = 15;
