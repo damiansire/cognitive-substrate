@@ -1,0 +1,70 @@
+version: 2
+
+updates:
+    # The npm workspaces (packages/* and apps/*) share the lockfile of the root.
+    - package-ecosystem: npm
+      directory: /
+      schedule:
+          interval: weekly
+      # Majors come one per pull request, so the default of 5 would let a few
+      # pending ones block every other update.
+      open-pull-requests-limit: 10
+      groups:
+          # The framework packages pin each other as exact peers, so one of them
+          # alone does not install. A major also needs the migrations of
+          # `ng update`, run by hand on the branch of the pull request.
+          angular:
+              applies-to: version-updates
+              patterns:
+                  - '@angular/*'
+          # The root and apps/web share one copy.
+          vitest:
+              applies-to: version-updates
+              patterns:
+                  - vitest
+                  - '@vitest/*'
+          # @eslint/js has a peer dependency on the eslint of its own major.
+          eslint:
+              applies-to: version-updates
+              patterns:
+                  - eslint
+                  - '@eslint/js'
+          # ink sets the lowest react and @types/react that it accepts.
+          ink:
+              applies-to: version-updates
+              patterns:
+                  - ink
+                  - ink-testing-library
+                  - react
+                  - '@types/react'
+          # Without majors: one that cannot be installed yet would hold back the rest.
+          dev-dependencies:
+              applies-to: version-updates
+              dependency-type: development
+              update-types:
+                  - minor
+                  - patch
+          security:
+              applies-to: security-updates
+              patterns:
+                  - '*'
+              update-types:
+                  - minor
+                  - patch
+      ignore:
+          # typescript-eslint 8 and Angular 22 require typescript <6.1.0, so `npm ci`
+          # fails with TypeScript 7. Remove this when both ranges accept it:
+          #   npm view typescript-eslint peerDependencies.typescript
+          #   npm view @angular/compiler-cli peerDependencies.typescript
+          - dependency-name: typescript
+            update-types:
+                - version-update:semver-major
+
+    - package-ecosystem: github-actions
+      directory: /
+      schedule:
+          interval: weekly
+      groups:
+          actions:
+              patterns:
+                  - '*'
