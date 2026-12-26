@@ -8,6 +8,6 @@
   "sideEffects": false,
   "dependencies": {
     "@google/genai": "^2.10.0",
-    "openai": "^6.46.0"
+    "openai": "^7.82.1"
   }
 }
