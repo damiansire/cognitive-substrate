@@ -38,9 +38,13 @@ updates:
                   - react
                   - '@types/react'
           # Without majors: one that cannot be installed yet would hold back the rest.
+          # Dependabot ranks a group without patterns above a wildcard: without the
+          # '*', this one would take @angular/* and @vitest/* out of their groups.
           dev-dependencies:
               applies-to: version-updates
               dependency-type: development
+              patterns:
+                  - '*'
               update-types:
                   - minor
                   - patch
